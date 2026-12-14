@@ -9,3 +9,6 @@ database_id = "4c362aa3-3e4f-4434-884f-ae1d810a0462"
 
 [vars]
 PUBLIC_CLERK_PUBLISHABLE_KEY = "pk_live_Y2xlcmsubGFkZXRlYy5jb20k"
+# Turnstile widget for the demo button. The matching secret is stored with
+# `wrangler pages secret put TURNSTILE_SECRET`, never here.
+PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAAGvvscjfBm50nLKJ"

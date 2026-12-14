@@ -75,6 +75,9 @@
     "signInWithPassword": "Sign in with Password",
     "signUpWithCode": "Sign up with Code",
     "signUpWithPassword": "Sign up with Password",
+    "orTryIt": "or try it without an account",
+    "tryDemo": "Try the demo",
+    "demoHint": "Demo session with sample data. No sign-up required.",
     "noAccount": "Don't have an account?",
     "haveAccount": "Already have an account?",
     "codeHint": "We'll send you a 6-digit code to your email.",
@@ -101,7 +104,8 @@
       "generic": "An unexpected error occurred",
       "noEmailCodeFactor": "Email code not supported for this account",
       "needs2FA": "Two-factor authentication required",
-      "noPasswordFactor": "Password not supported for this account"
+      "noPasswordFactor": "Password not supported for this account",
+      "demoFailed": "Could not start the demo session. Please try again."
     }
   },
   "home": {
@@ -239,7 +243,9 @@
     "dataDeletionTypesDeleted": "The following data will be permanently deleted: your profile information (name, email), exercise logs (sets, reps, dates), and personal statistics.",
     "dataDeletionTypesKept": "We do not retain any personal data after account deletion. However, any contributions made to our open-source repositories (e.g., on GitHub) will remain as part of the project history.",
     "dataDeletionRetentionTitle": "Retention Period",
-    "dataDeletionRetentionDesc": "Once confirmed, the deletion process starts immediately. It may take up to 30 days for data to be completely removed from our backups."
+    "dataDeletionRetentionDesc": "Once confirmed, the deletion process starts immediately. It may take up to 30 days for data to be completely removed from our backups.",
+    "demoBanner": "You're in a demo session",
+    "demoBannerDesc": "Data is sample data and is deleted periodically. Sign out and create an account to keep your progress."
   },
   "common": {
     "save": "Save",

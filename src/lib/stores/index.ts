@@ -119,6 +119,9 @@ function createPersistedStore<T>(key: string, initialValue: T) {
 // User store
 export const user = createPersistedStore<User | null>('user', null)
 
+// Demo session flag: the user was created by /api/demo and has no Clerk account
+export const isDemo = createPersistedStore<boolean>('isDemo', false)
+
 // Theme store
 type Theme = 'system' | 'light' | 'dark'
 
@@ -323,6 +326,7 @@ export const clerkInstance = writable<any>(null)
 // Clear all data on logout
 export function clearAllData() {
   user.reset()
+  isDemo.reset()
   exercises.reset()
   cycles.reset()
   todaySets.reset()

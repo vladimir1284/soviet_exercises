@@ -75,6 +75,9 @@
     "signInWithPassword": "Iniciar sesión con Contraseña",
     "signUpWithCode": "Crear cuenta con Código",
     "signUpWithPassword": "Crear cuenta con Contraseña",
+    "orTryIt": "o pruébala sin cuenta",
+    "tryDemo": "Probar demo",
+    "demoHint": "Sesión de prueba con datos de ejemplo. No necesitas registrarte.",
     "noAccount": "¿No tienes cuenta?",
     "haveAccount": "¿Ya tienes cuenta?",
     "codeHint": "Te enviaremos un código de 6 dígitos a tu email.",
@@ -101,7 +104,8 @@
       "generic": "Ha ocurrido un error inesperado",
       "noEmailCodeFactor": "El código por email no está soportado para esta cuenta",
       "needs2FA": "Se requiere autenticación de dos pasos",
-      "noPasswordFactor": "La contraseña no está soportada para esta cuenta"
+      "noPasswordFactor": "La contraseña no está soportada para esta cuenta",
+      "demoFailed": "No se pudo crear la sesión de demo. Inténtalo de nuevo."
     }
   },
   "home": {
@@ -239,7 +243,9 @@
     "dataDeletionTypesDeleted": "Los siguientes datos se eliminarán de forma permanente: su información de perfil (nombre, correo electrónico), registros de ejercicios (series, repeticiones, fechas) y estadísticas personales.",
     "dataDeletionTypesKept": "No conservamos ningún dato personal después de la eliminación de la cuenta. Sin embargo, cualquier contribución realizada a nuestros repositorios de código abierto (por ejemplo, en GitHub) permanecerá como parte del historial del proyecto.",
     "dataDeletionRetentionTitle": "Periodo de retención",
-    "dataDeletionRetentionDesc": "Una vez confirmada, el proceso de eliminación comienza inmediatamente. Puede tardar hasta 30 días en eliminarse por completo de nuestras copias de seguridad."
+    "dataDeletionRetentionDesc": "Una vez confirmada, el proceso de eliminación comienza inmediatamente. Puede tardar hasta 30 días en eliminarse por completo de nuestras copias de seguridad.",
+    "demoBanner": "Estás en una sesión de demo",
+    "demoBannerDesc": "Los datos son de ejemplo y se borran periódicamente. Cierra sesión y crea una cuenta para guardar tu progreso."
   },
   "common": {
     "save": "Guardar",

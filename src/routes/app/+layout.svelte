@@ -4,13 +4,28 @@
   import { goto } from '$app/navigation'
   import { _ } from 'svelte-i18n'
   import { BottomNav } from '$components'
-  import { user, exercises, cycles, todaySets, settings, isLoading, clerkInstance } from '$stores'
+  import { user, exercises, cycles, todaySets, settings, isLoading, clerkInstance, isDemo } from '$stores'
   import { getLocalDateString } from '$lib/utils/date'
 
   let clerk: any = null
+  // Who the API calls act as. Filled from Clerk, or from the stored demo user.
+  let identity: { clerkId: string; email?: string; name?: string } | null = null
 
   onMount(async () => {
     if (!browser) return
+
+    // Demo sessions have no Clerk account: use the stored user straight away
+    if ($isDemo) {
+      if (!$user) {
+        goto('/')
+        return
+      }
+      identity = { clerkId: $user.clerkId, email: $user.email, name: $user.name }
+      await loadUserData()
+      const demoCleanup = startDateWatcher()
+      isLoading.set(false)
+      return demoCleanup
+    }
 
     // Immediate offline check
     if (!navigator.onLine && $user) {
@@ -53,6 +68,11 @@
       }
 
       // Set user data from Clerk
+      identity = {
+        clerkId: clerk.user.id,
+        email: clerk.user.primaryEmailAddress?.emailAddress,
+        name: clerk.user.firstName,
+      }
       user.set({
         id: $user?.id || 0,
         clerkId: clerk.user.id,
@@ -75,7 +95,15 @@
       }
     }
 
-    // Date change detection
+    const cleanup = startDateWatcher()
+
+    isLoading.set(false)
+
+    return cleanup
+  })
+
+  // Refresh the day's data when the calendar day rolls over
+  function startDateWatcher() {
     let lastCheckedDate = getLocalDateString()
 
     const checkDate = async () => {
@@ -89,7 +117,7 @@
           // Clear today's sets as it's a new day
           todaySets.set([])
 
-          if (navigator.onLine && clerk?.user) {
+          if (navigator.onLine && identity) {
             // If online, try to fetch fresh data
             await loadUserData()
           }
@@ -108,25 +136,23 @@
     }
     document.addEventListener('visibilitychange', handleVisibilityChange)
 
-    isLoading.set(false)
-
     return () => {
       clearInterval(interval)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
-  })
+  }
 
   async function loadUserData() {
-    if (!clerk?.user) return
+    if (!identity) return
 
     try {
       const response = await fetch('/api/user/init', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          clerkId: clerk.user.id,
-          email: clerk.user.primaryEmailAddress?.emailAddress,
-          name: clerk.user.firstName,
+          clerkId: identity.clerkId,
+          email: identity.email,
+          name: identity.name,
           localDate: getLocalDateString(),
           timezoneOffset: -new Date().getTimezoneOffset(),
         }),

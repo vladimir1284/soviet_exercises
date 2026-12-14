@@ -10,8 +10,10 @@
     "preview": "wrangler pages dev .svelte-kit/cloudflare",
     "deploy": "npm run build && wrangler pages deploy .svelte-kit/cloudflare",
     "lint": "eslint .",
-    "db:migrate": "wrangler d1 execute sovietfit-db --file=./schema.sql",
-    "db:migrate:local": "wrangler d1 execute sovietfit-db --local --file=./schema.sql"
+    "db:migrate": "wrangler d1 execute flexfit-db --remote --file=./schema.sql",
+    "db:migrate:local": "wrangler d1 execute flexfit-db --local --file=./schema.sql",
+    "db:purge-demo": "wrangler d1 execute flexfit-db --remote --file=./scripts/purge_demo_users.sql",
+    "db:purge-demo:local": "wrangler d1 execute flexfit-db --local --file=./scripts/purge_demo_users.sql"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

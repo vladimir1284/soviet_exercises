@@ -15,6 +15,29 @@ Se habilitó el flujo de autenticación mediante **Email y Contraseña** (`user/
 
 ---
 
+## 1.b Alternativa sin credenciales: botón de demo
+
+En la pantalla de autenticación hay un botón **"Probar demo"** que no requiere cuenta ni correo.
+Al pulsarlo, el servidor crea una cuenta temporal con datos de ejemplo (tres ejercicios, cuatro
+semanas de historial y una sesión parcial del día actual) y entra directamente a `/app`.
+
+Esto cubre el mismo requisito de *App Access* sin depender de credenciales, y permite que varios
+revisores entren a la vez sin pisarse los datos: cada uno recibe su propia cuenta temporal.
+
+Instrucciones sugeridas para Google Play Console si se usa esta vía:
+
+> 1. Abre la aplicación SovietFit.
+> 2. En la pantalla de autenticación, pulsa **"Probar demo"** (*"Try the demo"*).
+> 3. La app entra con una cuenta de prueba ya poblada con datos de ejemplo. No se requieren credenciales.
+
+El botón está protegido con Cloudflare Turnstile: normalmente la verificación es invisible, pero en
+redes sospechosas puede pedir una interacción breve antes de entrar.
+
+Las cuentas de demo se purgan solas cada día (`.github/workflows/purge-demo.yml`, elimina las de más
+de 7 días) o a mano con `npm run db:purge-demo`.
+
+---
+
 ## 2. Paso a Paso: Crear la Cuenta de Prueba para el Revisor
 
 Para que el equipo de revisión de Google Play pueda ingresar sin depender de un correo activo que reciba códigos, crea una cuenta de prueba previamente verificada en el Dashboard de Clerk.
@@ -59,3 +82,4 @@ Para proporcionar acceso al revisor de Play Store:
    - **Iniciar sesión con Código** / **Crear cuenta con Código**
    - **Iniciar sesión con Contraseña** / **Crear cuenta con Contraseña**
 3. Haz clic en **Iniciar sesión con Contraseña**, ingresa las credenciales del revisor y confirma que la aplicación inicia sesión e ingresa directamente a `/app`.
+4. Verifica también el botón **"Probar demo"**: debe entrar a `/app` con datos de ejemplo sin pedir credenciales.

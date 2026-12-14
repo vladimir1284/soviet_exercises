@@ -51,7 +51,7 @@ A progressive exercise tracking app built with SvelteKit and deployed on Cloudfl
    npx wrangler login
 
    # Create the database
-   npx wrangler d1 create sovietfit-db
+   npx wrangler d1 create flexfit-db
 
    # Copy the database_id to wrangler.toml
    ```
@@ -78,7 +78,7 @@ A progressive exercise tracking app built with SvelteKit and deployed on Cloudfl
    ```toml
    [[d1_databases]]
    binding = "DB"
-   database_name = "sovietfit-db"
+   database_name = "flexfit-db"
    database_id = "YOUR_DATABASE_ID_HERE"
 
    [vars]
@@ -97,11 +97,55 @@ npm run dev
 npm run deploy
 ```
 
+## Demo Sessions
+
+The auth screen has a **Try the demo** button. It calls `POST /api/demo`, which creates a throwaway
+user (`clerk_id` prefixed with `demo_`) seeded with three exercises, four weeks of training history,
+and a partially completed session for the current day. The visitor lands in `/app` with no sign-up.
+
+- Each visitor gets their own demo user, so concurrent reviewers never overwrite each other's data.
+- Demo sessions bypass Clerk entirely: the client keeps `isDemo` in `localStorage` and the app layout
+  uses the stored user instead of a Clerk session. Signing out clears it.
+- Seed content lives in `src/lib/db/demoSeed.ts`.
+
+Demo accounts accumulate, so `.github/workflows/purge-demo.yml` runs the purge every day at 04:15 UTC
+(and on demand via *Run workflow*). To run it by hand:
+
+```bash
+npm run db:purge-demo        # remote, deletes demo users older than 7 days
+npm run db:purge-demo:local  # same, against the local D1
+```
+
+### Bot protection
+
+`POST /api/demo` is anonymous and writes rows, so it is gated behind Cloudflare Turnstile. The widget
+renders with `execution: "execute"`, meaning it stays invisible until the visitor presses the demo
+button, then runs the challenge and sends the token with the request. The endpoint validates it with
+`siteverify` before creating anything.
+
+Setup:
+
+1. Create a Managed widget in the Cloudflare dashboard (Turnstile → Add widget) with the hostnames
+   `sovietfit.ladetec.com`, `localhost` and `127.0.0.1`.
+2. Put the **site key** in `wrangler.toml` as `PUBLIC_TURNSTILE_SITE_KEY` (it is public).
+3. Store the **secret** outside the repo: `npx wrangler pages secret put TURNSTILE_SECRET`.
+
+Without `TURNSTILE_SECRET` bound, the endpoint returns `503` in production — it fails closed rather
+than running unprotected. In `vite dev` the check is skipped so the demo works offline from Cloudflare.
+For `wrangler pages dev`, put the secret in `.dev.vars` (gitignored):
+
+```
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+```
+
+That value is Cloudflare's "always passes" test secret; pair it with the test site key
+`1x00000000000000000000AA` for local work.
+
 ## Google Play Store Review Access
 
 For publishing to Google Play Console, embedded WebViews disable Google OAuth, and email OTP links require an external inbox. We support **Email + Password** authentication for reviewers.
 
-See [PLAY_STORE_REVIEW.md](./PLAY_STORE_REVIEW.md) for full instructions on setting up a reviewer test account in Clerk and configuring App Access credentials in Google Play Console.
+See [PLAY_STORE_REVIEW.md](./PLAY_STORE_REVIEW.md) for full instructions on setting up a reviewer test account in Clerk and configuring App Access credentials in Google Play Console. Reviewers can also skip credentials entirely with the demo button described above.
 
 ## Project Structure
 
@@ -115,7 +159,7 @@ sovietfit/
 │   │   ├── stores/        # Svelte stores
 │   │   └── utils/         # Utility functions
 │   ├── routes/
-│   │   ├── api/           # API endpoints
+│   │   ├── api/           # API endpoints (includes /api/demo)
 │   │   ├── app/           # Authenticated app routes
 │   │   └── +page.svelte   # Landing/auth page
 │   └── app.html           # HTML template
@@ -124,6 +168,7 @@ sovietfit/
 │   ├── manifest.json      # PWA manifest
 │   └── sw.js              # Service worker
 ├── schema.sql             # Database schema
+├── scripts/               # Maintenance SQL (demo account purge)
 ├── wrangler.toml          # Cloudflare config
 └── package.json
 ```

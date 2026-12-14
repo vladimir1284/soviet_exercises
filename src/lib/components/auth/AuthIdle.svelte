@@ -3,11 +3,13 @@
   import { createEventDispatcher } from 'svelte'
 
   export let isWebView: boolean = false
+  export let demoLoading: boolean = false
 
   const dispatch = createEventDispatcher<{
     emailCode: void
     emailPassword: void
     google: void
+    demo: void
   }>()
 
   let mode: 'signIn' | 'signUp' = 'signIn'
@@ -98,6 +100,33 @@
       {$_('auth.continueWith', { values: { provider: 'Google' } })}
     </button>
   {/if}
+
+  <!-- Demo session – no account needed -->
+  <div class="relative py-1">
+    <div class="absolute inset-0 flex items-center">
+      <div class="w-full border-t border-surface-200 dark:border-surface-700" />
+    </div>
+    <div class="relative flex justify-center text-sm">
+      <span class="px-4 bg-surface-50 dark:bg-surface-950 text-surface-500 dark:text-surface-400">
+        {$_('auth.orTryIt')}
+      </span>
+    </div>
+  </div>
+
+  <button class="w-full btn btn-secondary btn-lg" on:click={() => dispatch('demo')} disabled={demoLoading}>
+    {#if demoLoading}
+      <div class="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+    {:else}
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M5 3l14 9-14 9V3z" />
+      </svg>
+    {/if}
+    {$_('auth.tryDemo')}
+  </button>
+
+  <p class="text-center text-xs text-surface-500 dark:text-surface-400">
+    {$_('auth.demoHint')}
+  </p>
 
   <!-- Toggle -->
   <div class="mt-4 text-center text-sm text-surface-500 dark:text-surface-400">
