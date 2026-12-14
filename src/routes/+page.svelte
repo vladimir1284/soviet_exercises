@@ -3,7 +3,10 @@
   import { onMount } from 'svelte'
   import { browser } from '$app/environment'
   import { goto } from '$app/navigation'
-  import { user, isOnline } from '$stores'
+  import { user, isOnline, isDemo, exercises, cycles, todaySets, settings, pendingSets } from '$stores'
+  import { locale } from '$lib/i18n'
+  import { getLocalDateString } from '$lib/utils/date'
+  import type { PageData } from './$types'
 
   import AuthIdle from '$lib/components/auth/AuthIdle.svelte'
   import AuthEmailCode from '$lib/components/auth/AuthEmailCode.svelte'
@@ -12,6 +15,9 @@
   import AuthPassword from '$lib/components/auth/AuthPassword.svelte'
   import FeaturePills from '$lib/components/auth/FeaturePills.svelte'
   import LanguageSwitcher from '$lib/components/LanguageSwitcher.svelte'
+  import Turnstile from '$lib/components/Turnstile.svelte'
+
+  export let data: PageData
 
   // ─── Types ────────────────────────────────────────────────────────────────
   type Step =
@@ -38,6 +44,8 @@
   let otpCode = ''
   let showPassword = false
   let isSubmitting = false
+  let isStartingDemo = false
+  let turnstileWidget: Turnstile | null = null
 
   // ─── WebView detection ────────────────────────────────────────────────────
   function detectWebView(): boolean {
@@ -56,6 +64,12 @@
     if (!browser) return
 
     isWebView = detectWebView()
+
+    // A demo session has no Clerk account, so skip the Clerk handshake entirely
+    if ($isDemo && $user) {
+      goto('/app')
+      return
+    }
 
     if (!$isOnline && $user) {
       goto('/app')
@@ -299,6 +313,54 @@
     }
   }
 
+  // ─── Demo session ─────────────────────────────────────────────────────────
+  async function startDemo() {
+    if (isStartingDemo) return
+    error = ''
+    isStartingDemo = true
+
+    try {
+      // Bot check first: the server rejects the request without a valid token
+      const turnstileToken = data.turnstileSiteKey && turnstileWidget ? await turnstileWidget.execute() : undefined
+
+      const response = await fetch('/api/demo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          localDate: getLocalDateString(),
+          timezoneOffset: -new Date().getTimezoneOffset(),
+          locale: $locale,
+          turnstileToken,
+        }),
+      })
+
+      if (!response.ok) throw new Error('Demo session request failed')
+
+      const session = await response.json()
+
+      pendingSets.clear()
+      user.set({
+        id: session.user.id,
+        clerkId: session.user.clerkId,
+        email: session.user.email || '',
+        name: session.user.name || 'Demo',
+        locale: session.user.locale,
+        theme: 'system',
+      })
+      exercises.set(session.exercises || [])
+      cycles.set(session.cycles || [])
+      todaySets.set(session.todaySets || [])
+      if (session.settings) settings.set(session.settings)
+      isDemo.set(true)
+
+      goto('/app')
+    } catch (e) {
+      console.error('Demo session failed:', e)
+      error = $_('auth.errors.demoFailed')
+      isStartingDemo = false
+    }
+  }
+
   // ─── Google OAuth ─────────────────────────────────────────────────────────
   async function signInWithGoogle() {
     if (!clerk || isWebView) return
@@ -378,8 +440,16 @@
           <div class="flex justify-end mb-4">
             <LanguageSwitcher />
           </div>
+          {#if error}
+            <p class="mb-4 text-sm text-red-500 text-center">{error}</p>
+          {/if}
+          {#if data.turnstileSiteKey}
+            <Turnstile bind:this={turnstileWidget} siteKey={data.turnstileSiteKey} />
+          {/if}
           <AuthIdle
             {isWebView}
+            demoLoading={isStartingDemo}
+            on:demo={startDemo}
             on:emailCode={() => {
               authMode = 'code'
               step = 'email-code'

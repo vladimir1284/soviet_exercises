@@ -1,7 +1,7 @@
 <script lang="ts">
   import { _ } from 'svelte-i18n'
   import { locale, locales, localeNames } from '$lib/i18n'
-  import { user, theme, settings, toasts, clearAllData, clerkInstance } from '$stores'
+  import { user, theme, settings, toasts, clearAllData, clerkInstance, isDemo } from '$stores'
   import { browser } from '$app/environment'
   import { goto } from '$app/navigation'
   import PasswordModal from '$lib/components/PasswordModal.svelte'
@@ -107,6 +107,13 @@
     </h1>
   </header>
 
+  {#if $isDemo}
+    <div class="card p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
+      <p class="font-medium text-amber-900 dark:text-amber-200">{$_('settings.demoBanner')}</p>
+      <p class="text-sm mt-1 text-amber-800/80 dark:text-amber-200/80">{$_('settings.demoBannerDesc')}</p>
+    </div>
+  {/if}
+
   <!-- Account section -->
   <section>
     <h2 class="section-header">{$_('settings.account')}</h2>
@@ -127,15 +134,17 @@
         </div>
       </div>
 
-      <button
-        class="w-full p-4 text-left flex items-center justify-between hover:bg-surface-50 dark:hover:bg-surface-100/10 transition-colors"
-        on:click={() => (showPasswordModal = true)}
-      >
-        <span class="text-sm text-surface-700 dark:text-surface-700">{$_('settings.setPassword')}</span>
-        <svg class="w-4 h-4 text-surface-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M9 18l6-6-6-6" />
-        </svg>
-      </button>
+      {#if !$isDemo}
+        <button
+          class="w-full p-4 text-left flex items-center justify-between hover:bg-surface-50 dark:hover:bg-surface-100/10 transition-colors"
+          on:click={() => (showPasswordModal = true)}
+        >
+          <span class="text-sm text-surface-700 dark:text-surface-700">{$_('settings.setPassword')}</span>
+          <svg class="w-4 h-4 text-surface-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+        </button>
+      {/if}
 
       <button
         class="w-full p-4 text-left text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
